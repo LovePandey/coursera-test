@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    kestrel_finance:
+      name: kestrel_finance
+      catalog: ${var.catalog}
+      schema: gold                 # default; datasets use fully-qualified bronze/silver/gold names
+      serverless: true
+      continuous: false            # triggered by the month-end job
+      channel: CURRENT
+      root_path: ../src/pipeline
+      libraries:
+        - glob:
+            include: ../src/pipeline/transformations/**
+      configuration:
+        kestrel.catalog: ${var.catalog}
+        kestrel.landing_path: /Volumes/${var.catalog}/landing/files
+        kestrel.ic_tolerance_eur: "1.00"
+      environment:
+        dependencies:
+          - --editable ${workspace.file_path}

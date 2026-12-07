@@ -1,0 +1,26 @@
+# Declarative Automation Bundle for the Kestrel finance lakehouse.
+#   databricks bundle validate
+#   databricks bundle deploy            # dev: resources prefixed [dev <you>], schedule paused
+#   databricks bundle run kestrel_month_end
+bundle:
+  name: kestrel_lakehouse
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog created by src/sql/00_setup_unity_catalog.sql
+    default: kestrel
+  warehouse_id:
+    description: SQL warehouse for the metric view and AI mapping tasks (Free Edition has one)
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}

@@ -1,0 +1,29 @@
+resources:
+  jobs:
+    kestrel_month_end:
+      name: kestrel_month_end
+      description: Refresh the finance pipeline, redeploy the KPI metric view, propose mappings for new accounts.
+      schedule:
+        quartz_cron_expression: "0 30 6 * * ?"   # 06:30 Berlin, after the overnight extracts land
+        timezone_id: Europe/Berlin
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: refresh_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.kestrel_finance.id}
+
+        - task_key: deploy_metric_view
+          depends_on:
+            - task_key: refresh_pipeline
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/10_metric_view_finance_kpis.sql
+
+        - task_key: suggest_mappings
+          depends_on:
+            - task_key: refresh_pipeline
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/20_ai_mapping_suggestions.sql

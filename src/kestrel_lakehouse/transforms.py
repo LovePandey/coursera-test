@@ -1,15 +1,8 @@
-"""Finance logic for the Kestrel lakehouse, as plain PySpark DataFrame functions.
+"""Finance rules as plain DataFrame functions. The Lakeflow files in src/pipeline only
+wrap these, so everything here runs in a local SparkSession under pytest.
 
-The Lakeflow pipeline in src/pipeline/ is a thin layer of decorators around these
-functions. Keeping the logic here means it runs unchanged in a local SparkSession,
-so every rule is unit-tested without a workspace, and the pipeline files only
-decide *how* each dataset is materialised (streaming table, materialized view,
-Auto CDC) and which expectations guard it.
-
-Conventions:
-  amount_local / amount_eur  signed, debit positive (as in the ledger)
-  pl_amount_eur              natural sign: revenue and costs both positive
-  FX rates                   local currency units per EUR
+amount_* are signed debit-positive; pl_amount_eur is natural sign (revenue and costs
+both positive). FX rates are local currency per EUR.
 """
 
 from __future__ import annotations
@@ -87,10 +80,8 @@ def normalise_signed(df: DataFrame) -> DataFrame:
 
 
 def latest_per_line(df: DataFrame) -> DataFrame:
-    """Re-delivered extracts replace earlier copies of the same journal line.
-
-    In the pipeline this is Auto CDC (SCD type 1, sequenced by load time); this batch
-    version gives identical results and is what the local tests run.
+    """Latest delivery wins per journal line. Auto CDC does this in the pipeline; this is
+    the batch equivalent the tests use.
     """
     w = Window.partitionBy("entity", "doc_id", "line_no").orderBy(
         F.col("_loaded_at").desc(), F.col("_source_file").desc()
@@ -109,11 +100,8 @@ def map_and_translate(
     lines: DataFrame, entities: DataFrame, mapping: DataFrame,
     accounts: DataFrame, fx: DataFrame,
 ) -> DataFrame:
-    """Local account -> group account valid on the posting date, then EUR.
-
-    Mapping is keyed by chart (DE01, DE02, AT01 share SKR04). Unmapped lines go to
-    suspense 9999 so totals still tie to the ledger. P&L at the monthly average rate,
-    balance sheet at the closing rate (IAS 21).
+    """Map to the group account valid on the posting date, then translate to EUR
+    (average rate for P&L, closing rate for balance sheet). Unmapped lines go to 9999.
     """
     j = lines.withColumn("period_month", F.trunc("posting_date", "month"))
     j = j.join(entities.select("entity", "local_chart", "currency"), "entity")

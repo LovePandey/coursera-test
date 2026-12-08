@@ -1,8 +1,5 @@
-"""Local SparkSession plus the full Kestrel dataset, read the way the pipeline reads it.
-
-Bronze is read as all-string CSV with _source_file and _loaded_at, matching what Auto
-Loader produces on Databricks (`_metadata.file_path`, `_metadata.file_modification_time`).
-Load time comes from the date in the file name so runs are reproducible.
+"""Local Spark plus the full dataset, read the way Auto Loader would (all strings, with
+file name and load time).
 """
 
 from __future__ import annotations

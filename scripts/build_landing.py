@@ -1,16 +1,7 @@
-"""Write the synthetic Kestrel extracts into the folder layout the pipeline expects.
+"""Write the generated extracts into one landing folder per source (Auto Loader watches
+a folder per bronze table). Same generator and seed as kestrel-finance-dbt.
 
-One folder per source, because Auto Loader watches a folder per bronze table:
-
-  data/landing/datev/          DATEV exports (two files: main + December re-delivery)
-  data/landing/debit_credit/   FR, ES, RO
-  data/landing/signed/         UK, NL, CH
-  data/landing/budget/         planning tool
-  data/landing/fx/             treasury rates
-  data/landing/reference/      entities, group accounts, CoA mapping
-
-Same generator and seed as kestrel-finance-dbt, so both platforms see identical ledgers.
-Upload with:  databricks fs cp -r data/landing dbfs:/Volumes/kestrel/landing/files --overwrite
+    databricks fs cp -r data/landing dbfs:/Volumes/kestrel/landing/files --overwrite
 """
 
 from __future__ import annotations

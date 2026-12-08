@@ -1,15 +1,6 @@
-"""Generate synthetic ledger extracts for the Kestrel Group, the way they'd really arrive.
-
-Three source formats, because no group ever has one:
-  datev         DE01, DE02, AT01  semicolon CSV, decimal comma, dd.mm.yyyy, S/H flag
-  debit_credit  FR01, ES01, RO01  separate debit and credit columns, ISO dates
-  signed        UK01, NL01, CH01  one signed amount (debit +), different column names
-
-Plus a planning-tool budget export (EUR, group accounts), monthly FX rates, and the
-dbt seeds (entities, group CoA, effective-dated mapping). Every journal is a balanced
-double entry. Deterministic for a given seed.
-
-Usage: python scripts/generate_data.py [--out data/raw] [--seeds kestrel_finance/seeds]
+"""Synthetic ledger extracts for the Kestrel group in three source formats:
+DATEV (DE01, DE02, AT01), debit/credit (FR01, ES01, RO01), signed (UK01, NL01, CH01).
+Also writes the budget, FX rates and the reference files. Deterministic.
 """
 
 from __future__ import annotations
@@ -70,10 +61,8 @@ def split(total: float, k: int, rng: np.random.Generator) -> list[float]:
 
 
 def local_accounts(chart: str, group: str, period: str) -> list[tuple[str, str]]:
-    """Local accounts the ledger posts to for spend that belongs to this group account.
-
-    The ledger doesn't know about group policy: UK cloud spend always sits on 7506.
-    Only the mapping decides whether that counts as software (pre-2025) or cloud.
+    """Local accounts used for spend on this group account. The ledger doesn't change
+    when group policy does; only the mapping does.
     """
     return list(CHARTS[chart].get(group, []))
 
@@ -159,7 +148,7 @@ def generate(seed: int = 11):
                                             (c["3300"][0][0], c["3300"][0][1], -fee_local)],
                          f"Management fee {HOLDING} {period}", partner=HOLDING)
 
-            # new local account nobody mapped
+            # new local account, not in the mapping
             u_ent, _, u_acct, u_name, u_from = UNMAPPED_ACCOUNT
             if code == u_ent and period >= u_from:
                 amt = round(6_200 * rate, 2)

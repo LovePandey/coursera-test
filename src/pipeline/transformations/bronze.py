@@ -1,8 +1,4 @@
-"""Bronze: every extract lands as delivered, all STRING, with file path and arrival time.
-
-Auto Loader watches one Volume folder per source and only picks up new files. Unknown
-columns go to _rescued_data instead of failing the stream, and an expectation counts them.
-"""
+"""Bronze: Auto Loader per landing folder, all STRING. New columns go to _rescued_data."""
 
 from kestrel_config import LANDING, spark, t
 from pyspark import pipelines as dp

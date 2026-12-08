@@ -1,10 +1,5 @@
-"""Reference data for the fictional Kestrel Group: entities, group chart of accounts,
-and seven local charts mapped to it.
-
-Local charts are simplified but follow the real numbering logic of each standard
-(SKR04 classes, PCG 6-digit accounts, OMFP 1802, Spanish PGC, Swiss KMU, Dutch RGS
-reference codes, UK Sage-style nominal codes). This file is the single source the
-data generator and the dbt seeds are written from, so they can't drift apart.
+"""Entities, group chart of accounts and the seven local charts mapped to it.
+Simplified charts (a dozen accounts each), real numbering per standard.
 """
 
 ENTITIES = [
@@ -196,7 +191,7 @@ MAPPING_CHANGES = [
     ("UK_NOMINAL", "7506", "7000", "7100", "2025-01-01"),
 ]
 
-# A new local account opened in Romania in Nov 2025 that nobody added to the mapping.
+# New Romanian account from Nov 2025, never added to the mapping.
 UNMAPPED_ACCOUNT = ("RO01", "OMFP", "628300", "Servicii de securitate cibernetică", "2025-11")
 
 # Same planted issues as fpa-ai-toolkit, so the toolkit finds them when it reads the gold layer.

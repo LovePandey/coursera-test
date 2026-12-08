@@ -1,12 +1,6 @@
--- Kestrel finance lakehouse: catalog, schemas, landing volume, access model.
--- Run once in a SQL editor before the first pipeline run. Works on Databricks Free Edition.
---
--- Access model, by account group (create the groups in Settings > Identity and access):
---   finance_analysts   read all of gold           (group FP&A)
---   fpa_ai_readers     read all of gold           (fpa-ai-toolkit, Genie)
---   controllers_dach   read gold, DE01 DE02 AT01 rows only
---   controllers_west   read gold, FR01 ES01 UK01 NL01 rows only
--- Nobody but the pipeline owner reads bronze or silver.
+-- Catalog, schemas, landing volume, row filter and grants. Run once before the first pipeline run.
+-- Groups: finance_analysts and fpa_ai_readers see all of gold; controllers_dach and
+-- controllers_west see their own entities only. Bronze and silver stay with the pipeline owner.
 
 CREATE CATALOG IF NOT EXISTS kestrel COMMENT 'Kestrel Group finance platform (synthetic data)';
 

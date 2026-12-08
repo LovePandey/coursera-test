@@ -1,8 +1,5 @@
-"""Silver: one journal shape for all nine entities, deduplicated, mapped, in EUR.
-
-Three source formats fan into one append-only table (one append flow each, no UNION),
-then Auto CDC keeps the latest delivery of every journal line: when DATEV re-delivers
-December, those lines are replaced rather than doubled.
+"""Silver: three formats append into journal_lines_all, Auto CDC keeps the latest
+delivery per line, then mapping and FX.
 """
 
 from kestrel_config import spark, t

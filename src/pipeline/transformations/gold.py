@@ -1,9 +1,8 @@
-"""Gold: the tables people and applications read. Entity row filter on the fact tables,
-so a country controller sees only their entities, whatever tool they query from.
+"""Gold tables, with the entity row filter on the fact tables.
 
-Downstream gold tables recompute from silver rather than reading gl_monthly: reading a
-row-filtered table inside the pipeline would apply the filter to the pipeline's own
-identity and force full refreshes downstream."""
+Downstream tables recompute from silver: reading a row-filtered table inside the
+pipeline would filter by the pipeline's own identity.
+"""
 
 from kestrel_config import IC_TOLERANCE_EUR, ROW_FILTER, spark, t
 from pyspark import pipelines as dp

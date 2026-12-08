@@ -1,10 +1,5 @@
--- AI-assisted chart-of-accounts mapping. When a local account shows up with no group
--- mapping, ai_classify proposes a group account from the account name and its booking
--- texts. Nothing is applied automatically: suggestions land as 'pending_review', a
--- controller approves, and the approved row goes into the CoA mapping file.
---
--- Labels are the group account codes with descriptions, so the model answers with a code.
--- Romanian, French, Spanish, Dutch and German account names all go in as-is.
+-- Suggest a group account for each unmapped local account with ai_classify, from the account
+-- name and its booking texts. Suggestions stay 'pending_review' until a controller approves them.
 
 CREATE TABLE IF NOT EXISTS kestrel.governance.mapping_suggestions (
   entity STRING, local_chart STRING, local_account STRING, local_account_name STRING,

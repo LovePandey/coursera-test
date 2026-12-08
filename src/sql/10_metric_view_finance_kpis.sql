@@ -1,10 +1,6 @@
--- Governed finance KPIs as a Unity Catalog metric view over gold.budget_vs_actual.
--- One definition of revenue, EBITDA and variance for Genie, AI/BI dashboards and SQL.
--- Deployed by the kestrel_month_end job after each pipeline run.
---
--- Favourable variance is sign-aware: revenue above budget is good, cost above budget is bad.
--- Query: SELECT `Month`, MEASURE(`EBITDA`), MEASURE(`EBITDA vs budget`)
---        FROM kestrel.gold.finance_kpis GROUP BY ALL ORDER BY 1;
+-- KPI definitions for Genie, dashboards and SQL. Redeployed by the month-end job.
+-- Favourable variance is positive when revenue beats budget or costs come in under it.
+-- SELECT `Month`, MEASURE(`EBITDA`), MEASURE(`EBITDA vs budget`) FROM kestrel.gold.finance_kpis GROUP BY ALL;
 
 CREATE OR REPLACE VIEW kestrel.gold.finance_kpis
 WITH METRICS

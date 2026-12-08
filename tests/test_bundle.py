@@ -1,9 +1,5 @@
-"""Static checks for the parts that only run on Databricks.
-
-The pipeline decorators, metric view and SQL tasks can't execute outside a workspace,
-so these tests catch the mistakes that would otherwise only show up at deploy time:
-a YAML typo, a measure referencing a measure that doesn't exist, a metric view column
-that the gold table doesn't have, or a landing folder nobody writes to.
+"""Checks for the parts that only run in a workspace: bundle YAML, metric view
+references, landing folders, AI mapping labels.
 """
 
 import ast

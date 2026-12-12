@@ -4,11 +4,11 @@
 
 The Kestrel group finance platform on Databricks: the same 9 entities, 7 local charts and 3 ledger formats as [kestrel-finance-dbt](https://github.com/LovePandey/finance-ai-portfolio-New), built as a Lakeflow pipeline with Unity Catalog, a metric view, a Genie agent and an `ai_classify` step for new account mappings.
 
-The finance rules are plain PySpark functions in `src/kestrel_lakehouse/transforms.py`. The pipeline files only wrap them, so the rules run under pytest in a local SparkSession. One test compares budget and actual for every entity, year and P&L line with the dbt build; they match to the cent.
+The finance rules are plain PySpark functions in `src/kestrel_lakehouse/transforms.py`. The pipeline files only wrap them, so the rules run under pytest in a local SparkSession. Three tests compare the Spark output with the dbt build: budget and actual for every entity, year and P&L line (217 rows), the IC reconciliation for every subsidiary and month (288 rows), and the unmapped accounts list. All three match to the cent.
 
 ```bash
 pip install -e ".[dev]"    # needs Java 17+
-pytest -q                  # 22 tests, about 30 seconds
+pytest -q                  # 24 tests, about 30 seconds
 ```
 
 ## Pipeline
@@ -42,7 +42,7 @@ After a run, the pipeline's data quality tab shows the two close findings as war
 
 ## Tests
 
-`tests/test_transforms.py` runs the full dataset through local Spark: German number and date parsing, effective-dated mapping, exactly 100 duplicates removed, every journal balanced, the €12,400 in suspense, the single IC break (RO01, December, €6,426.63), gold tying to silver, and the parity check against dbt from `tests/fixtures/dbt_bva_totals.csv`.
+`tests/test_transforms.py` runs the full dataset through local Spark: German number and date parsing, effective-dated mapping, exactly 100 duplicates removed, every journal balanced, the €12,400 in suspense, the single IC break (RO01, December, €6,426.63), gold tying to silver, and the parity checks against dbt. The three `tests/fixtures/dbt_*.csv` files are exported from a kestrel-finance-dbt build with `python scripts/export_dbt_fixtures.py <path to kestrel.duckdb>`.
 
 `tests/test_bundle.py` covers what only runs in a workspace: the bundle and job YAML, every column and `MEASURE()` reference in the metric view, a landing folder for every bronze source, and AI mapping labels that are real group accounts. The pipeline decorators, metric view and `ai_classify` themselves are not executed locally.
 

@@ -129,6 +129,43 @@ def test_same_answers_as_dbt_and_snowflake_version(gold):
     assert not mismatches, list(mismatches.items())[:5]
 
 
+def _dbt_rows(name):
+    with open(FIXTURES / name, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_ic_reconciliation_matches_dbt(gold):
+    """Every subsidiary x month: both sides, the difference and the status."""
+    expected = {
+        (r["subsidiary"], date.fromisoformat(r["period_month"])): (
+            Decimal(r["holding_income_eur"]), Decimal(r["subsidiary_expense_eur"]),
+            Decimal(r["difference_eur"]), r["status"])
+        for r in _dbt_rows("dbt_ic_reconciliation.csv")
+    }
+    spark_rows = {
+        (r.subsidiary, r.period_month): (r.holding_income_eur, r.subsidiary_expense_eur, r.difference_eur, r.status)
+        for r in gold["ic"].collect()
+    }
+    assert spark_rows.keys() == expected.keys()
+    mismatches = {k: (spark_rows[k], v) for k, v in expected.items() if spark_rows[k] != v}
+    assert not mismatches, list(mismatches.items())[:5]
+
+
+def test_unmapped_accounts_matches_dbt(gold):
+    expected = [
+        (r["entity"], r["local_chart"], r["local_account"], r["local_account_name"],
+         date.fromisoformat(r["first_posting"]), date.fromisoformat(r["last_posting"]),
+         int(r["line_count"]), Decimal(r["amount_eur"]))
+        for r in _dbt_rows("dbt_unmapped_accounts.csv")
+    ]
+    spark_rows = sorted(
+        (r.entity, r.local_chart, r.local_account, r.local_account_name,
+         r.first_posting, r.last_posting, r.line_count, r.amount_eur)
+        for r in gold["unmapped"].collect()
+    )
+    assert spark_rows == expected
+
+
 @pytest.mark.parametrize("entity", ["DE01", "FR01", "RO01", "UK01", "CH01"])
 def test_revenue_positive_in_natural_sign(gold, entity):
     rev = gold["bva"].where(f"entity = '{entity}' and pl_line = 'Revenue'").agg(F.sum("actual")).first()[0]
